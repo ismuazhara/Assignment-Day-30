@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
+const LOCAL_WEBP_BY_ID = {
+  1: "/images/tas.webp",
+  2: "/images/kaosputih.webp",
+  3: "/images/jaketcoklat.webp",
+  4: "/images/kaosbiru.webp",
+  5: "/images/gelangnaga.webp",
+  6: "/images/gelang.webp",
+};
+
 export default function ProductDetail() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
@@ -8,17 +17,20 @@ export default function ProductDetail() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    setLoading(true);
+    let ignore = false;
     fetch(`https://fakestoreapi.com/products/${id}`)
       .then((res) => {
         if (!res.ok) throw new Error("Gagal memuat detail produk.");
         return res.json();
       })
       .then((data) => {
+        if (ignore) return;
         setProduct(data);
+        setError(null);
         setLoading(false);
       })
       .catch((err) => {
+        if (ignore) return;
         setError(err.message);
         setLoading(false);
       });
@@ -38,6 +50,15 @@ export default function ProductDetail() {
         <img
           src={product.image}
           alt={product.title}
+          fetchPriority="high"
+          decoding="async"
+          onError={(e) => {
+            const fallback = LOCAL_WEBP_BY_ID[product.id];
+            if (fallback && e.currentTarget.dataset.fallbackApplied !== "true") {
+              e.currentTarget.dataset.fallbackApplied = "true";
+              e.currentTarget.src = fallback;
+            }
+          }}
           className="h-64 w-full object-contain"
         />
         <div>
